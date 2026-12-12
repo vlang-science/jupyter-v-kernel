@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jupyter-vlang-kernel"
+version = "0.1.0"
+description = "A Jupyter kernel for the V programming language"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["ipykernel>=6", "jupyter_client>=8"]
+authors = [{ name = "Vlang Science contributors" }]
+
+[tool.setuptools]
+packages = ["jupyter_v_kernel"]
