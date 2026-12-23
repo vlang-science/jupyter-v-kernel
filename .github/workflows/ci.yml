@@ -21,6 +21,10 @@ jobs:
     name: Test V kernel
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      V_REVISION: ed03b9e733efb2351b89811145d17f7163052019
+      VC_REVISION: db2b180b8a6a2e10ad69a373d128fe11acf03d7e
+      V_JUPYTER_FLAGS: -d use_bundled_libgc
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,10 +36,17 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Setup V
-        uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
-        with:
-          version: 60dc7622e6bc12996707172281b0e2dc8ee8445a
+      - name: Bootstrap V
+        run: |
+          compiler="$RUNNER_TEMP/v"
+          git init --quiet "$compiler"
+          git -C "$compiler" fetch --depth=1 https://github.com/vlang/v.git "$V_REVISION"
+          git -C "$compiler" checkout --quiet --detach FETCH_HEAD
+          git init --quiet "$compiler/vc"
+          git -C "$compiler/vc" fetch --depth=1 https://github.com/vlang/vc.git "$VC_REVISION"
+          git -C "$compiler/vc" checkout --quiet --detach FETCH_HEAD
+          make -C "$compiler" local=1
+          printf '%s\n' "$compiler" >> "$GITHUB_PATH"
 
       - name: Install VSL for ecosystem cell test
         run: |
