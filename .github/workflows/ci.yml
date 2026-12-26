@@ -36,22 +36,43 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Checkout V compiler source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vlang/v
+          ref: d339825c9603448b2cbff630078ffc2b746d5269
+          persist-credentials: false
+          path: _v_compiler
+
+      - name: Checkout V bootstrap C source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vlang/vc
+          ref: 0e2608dd511682b3f447fd5728cd77785253cb11
+          persist-credentials: false
+          path: _v_compiler/vc
+
       - name: Bootstrap V
         run: |
           compiler="$RUNNER_TEMP/v"
-          git init --quiet "$compiler"
-          git -C "$compiler" fetch --depth=1 https://github.com/vlang/v.git "$V_REVISION"
-          git -C "$compiler" checkout --quiet --detach FETCH_HEAD
-          git init --quiet "$compiler/vc"
-          git -C "$compiler/vc" fetch --depth=1 https://github.com/vlang/vc.git "$VC_REVISION"
-          git -C "$compiler/vc" checkout --quiet --detach FETCH_HEAD
+          rm -rf "$compiler"
+          mv _v_compiler "$compiler"
           make -C "$compiler" local=1
           printf '%s\n' "$compiler" >> "$GITHUB_PATH"
 
-      - name: Install VSL for ecosystem cell test
+      - name: Checkout VSL for ecosystem cell test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vlang-science/vsl
+          ref: main
+          persist-credentials: false
+          path: _vsl
+
+      - name: Install VSL into ~/.vmodules
         run: |
           mkdir -p ~/.vmodules
-          git clone --depth 1 https://github.com/vlang-science/vsl.git ~/.vmodules/vsl
+          rm -rf ~/.vmodules/vsl
+          mv _vsl ~/.vmodules/vsl
 
       - name: Install package and test dependencies
         run: |
